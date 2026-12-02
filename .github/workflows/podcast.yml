@@ -1,8 +1,6 @@
 name: Podcast sync
 on:
   workflow_dispatch:
-  schedule:
-    - cron: '17 * * * *'
 permissions:
   contents: write
   pages: write
