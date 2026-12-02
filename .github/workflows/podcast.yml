@@ -1,0 +1,34 @@
+name: Podcast sync
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 * * * *'
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency:
+  group: podcast
+  cancel-in-progress: false
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install yt-dlp
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: python sync.py
+      - run: |
+          git config user.name 'Podcast automation'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add public
+          git diff --cached --quiet || (git commit -m 'Sync podcast episodes' && git push)
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+      - uses: actions/deploy-pages@v4
